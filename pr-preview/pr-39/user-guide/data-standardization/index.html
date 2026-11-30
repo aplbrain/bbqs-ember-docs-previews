@@ -788,7 +788,7 @@
 <p>You can see an example of reproducing analysis (figures) at <a href="../../example-standardization-and-reproducibility/Suthana_Zenodo/">Example Standardization and Reproducibility</a> using data that was originally in .mat files and converted into NWB.</p>
 <details class="info" open="open">
 <summary>Relevant Standards</summary>
-<p>Before formatting your dataset, familiarize yourself with the standards supported by the BBQS Program and the EMBER archive (defined by the BBQS DCAIC Data Standards Working Group) using the <a href="ttps://docs.google.com/document/d/1vIJ01La9G76FfGywS3IbG4o1GR4qquS31MoJ2B4_4os/edit?usp=sharing">BBQS standardization document</a>.</p>
+<p>Before formatting your dataset, familiarize yourself with the standards supported by the BBQS Program and the EMBER archive (defined by the BBQS DCAIC Data Standards Working Group) using the <a href="https://docs.google.com/document/d/1vIJ01La9G76FfGywS3IbG4o1GR4qquS31MoJ2B4_4os/edit?usp=sharing">BBQS standardization document</a>.</p>
 <p>A quick summary relevant to common data modalities is outlined below:</p>
 <details class="question">
 <summary>BIDS: Brain Imaging Data Structure</summary>
@@ -826,7 +826,7 @@
 <h1 id="data-standardization-recommendation-for-animal-data-and-de-identified-human-data-ember-dandi">Data Standardization Recommendation for Animal Data and De-identified Human Data: EMBER-DANDI</h1>
 <h2 id="animal-data">Animal Data</h2>
 <h3 id="example-1-audio-video-and-pose-estimation-sleap-in-nwb">Example 1 - Audio, Video, and pose estimation (SLEAP) in NWB</h3>
-<p>Let's suppose the original data is a single animal in cage with one camera and two microphones. The long recording session is split up into separate folders, containing five-minute splits:</p>
+<p>Let's suppose the original data is from an experiment consisting of a single animal in a cage recorded with one camera and two microphones. The long recording session is split up into separate folders, containing five-minute splits:</p>
 <div class="highlight"><pre><span></span><code>myExperimentSession/
 ├── split1/
 │   ├── camera.mp4
@@ -855,7 +855,7 @@
     └── pose.slp
 </code></pre></div>
 <p>Each of the audio and video files in the <code>split1</code> folder in myExperiment hold data that is continuous in time with the files of <code>split2</code>, which is continuous with <code>split3</code> and so forth. Altogether, folders <code>split1</code> - <code>split5</code> constitute a single recording session. Best practices indicate that all the data should be contained inside a single NWB file.</p>
-<p>To make it easier for a secondary user to parse the data, then, we will concatenate all video files together, all audio files together, and all pose data together within the single NWB file. The concatenated video file will be referenced externally, and audio files will be represented with <code>ndx-sound</code>, an NWB extension for audio data. </p>
+<p>To make it easier for a secondary user to parse the data, we will concatenate all audio and pose files into a single NWB file that also contains structured links to the video. We will also concatenate the video files, which will be referenced externally (see <a href="https://nwbinspector.readthedocs.io/en/dev/best_practices/image_series.html#use-external-mode-for-videos-of-animals">Best Practice: External Mode for details</a>). Audio files will be represented with <a href="https://github.com/catalystneuro/ndx-sound"><code>ndx-sound</code></a>, an NWB extension for audio data.  </p>
 <p>The resulting NWB structure for the single file then looks like:</p>
 <div class="highlight"><pre><span></span><code>myExperimentSession.nwb
 │
@@ -900,30 +900,7 @@
 └── camera_concatenated.mp4
 </code></pre></div>
 <h3 id="example-2-audio-video-and-pose-tracking-in-bids">Example 2 - Audio, video and pose-tracking in BIDS</h3>
-<p>Now let's suppose we want to instead use BIDS, which would allow us to keep the original data formats for audio and video files. The SLEAP Data would need to be exported into a <code>.tsv</code> table and transformed according to the <code>motion</code> modality within BIDS.</p>
-<p>The BIDS layout would look like: </p>
-<div class="highlight"><pre><span></span><code>myExperiment/
-│
-├── dataset_description.json
-├── participants.tsv
-│
-└── sub-01/
-    └── ses-01/
-        │
-        ├── beh/
-        │   ├── sub-01_ses-01_task-free_audio.wav
-        │   ├── sub-01_ses-01_task-free_audio.json
-        │   │
-        │   ├── sub-01_ses-01_task-free_video.mp4
-        │   └── sub-01_ses-01_task-free_video.json
-        │
-        └── motion/
-            ├── sub-01_ses-01_task-free_tracksys-camera_motion.tsv
-            ├── sub-01_ses-01_task-free_tracksys-camera_motion.json
-            └── sub-01_ses-01_task-free_tracksys-camera_channels.tsv
-</code></pre></div>
-<p>where <code>audio.wav</code> and <code>video.mp4</code> are the concatenated audio and video respectively from folders 1 - 5. The <code>_motion.tsv</code> contains time-series information of tracked body-part coordinates from the complete recording. <code>_channels.tsv</code> describes the tracked coordinate channels such as nose X, nose Y, etc.</p>
-<p>Alternatively, NWB could be used within the BIDS structure by exporting the .slp files to NWB and placing the file inside the <code>derivatives/</code> folder.</p>
+<p>Now let's suppose we want to instead use BIDS, which would allow us to keep the original data formats for audio and video files. NWB could be used within the BIDS structure by exporting the .slp files to NWB and placing the file inside the <code>derivatives/</code> folder. NWB is preferred here over SLEAP files due to compatiblity with visualization softwares such as <a href="https://nwb.org/tools/community/neurosift/">Neurosift</a>.</p>
 <div class="highlight"><pre><span></span><code>myExperiment/
 │
 ├── dataset_description.json
@@ -947,6 +924,31 @@
                 └── beh/
                     └── sub-01_ses-01_task-free_desc-pose_pose.nwb
 </code></pre></div>
+<p>where <code>audio.wav</code> and <code>video.mp4</code> are the concatenated audio and video respectively from folders 1 - 5.</p>
+<p>If the pose data uses marker-based tracking instead of a pose estimation pipeline, then that data would need to be exported into a <code>.tsv</code> table and transformed according to the <code>motion</code> modality within BIDS.</p>
+<p>That layout would look like: </p>
+<div class="highlight"><pre><span></span><code>myExperiment/
+│
+├── dataset_description.json
+├── participants.tsv
+│
+└── sub-01/
+    └── ses-01/
+        │
+        ├── beh/
+        │   ├── sub-01_ses-01_task-free_audio.wav
+        │   ├── sub-01_ses-01_task-free_audio.json
+        │   │
+        │   ├── sub-01_ses-01_task-free_video.mp4
+        │   └── sub-01_ses-01_task-free_video.json
+        │
+        └── motion/
+            ├── sub-01_ses-01_task-free_tracksys-camera_motion.tsv
+            ├── sub-01_ses-01_task-free_tracksys-camera_motion.json
+            └── sub-01_ses-01_task-free_tracksys-camera_channels.tsv
+</code></pre></div>
+<p>The <code>_motion.tsv</code> contains time-series information of tracked body-part coordinates from the complete recording. <code>_channels.tsv</code> describes the tracked coordinate channels such as nose X, nose Y, etc.</p>
+<p>This set of examples shows that there are multiple accepted ways to convert unstandardized data into NWB, BIDS, or a hybrid combination. Refer back to the <a href="../standardizing-EMBERDANDI/">Standardization Overview</a> when deciding which standard(s) might be most appropriate for your dataset. </p>
 <h3 id="example-3-multiple-animals-interacting">Example 3 - Multiple animals interacting</h3>
 <p>Expanding on Examples 1 and 2, now there are two animals in the field of view. For this example, the NWB extension for handling data that represents multiple subjects at the same time should be used. Thus, the audio and video, which now capture two animals at once, will be placed into <code>ndx-multisubjects</code>, while the individual pose-tracking information will be placed into each animal's individual NWB file.</p>
 <p>The grouped NWB file will look like:</p>
