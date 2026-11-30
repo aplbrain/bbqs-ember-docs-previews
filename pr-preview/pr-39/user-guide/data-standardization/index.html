@@ -854,7 +854,7 @@
     ├── microphone2.wav
     └── pose.slp
 </code></pre></div>
-<p>Each of the audio and video files in the <code>split1</code> folder in myExperiment hold data that is continuous in time with the files of <code>split2</code>, which is continuous with <code>split3</code> and so and and so forth. Altogether, folders <code>split1</code> - <code>split5</code> constitute a single recording session. Best practices indicate that all the data should be contained inside a single NWB file.</p>
+<p>Each of the audio and video files in the <code>split1</code> folder in myExperiment hold data that is continuous in time with the files of <code>split2</code>, which is continuous with <code>split3</code> and so forth. Altogether, folders <code>split1</code> - <code>split5</code> constitute a single recording session. Best practices indicate that all the data should be contained inside a single NWB file.</p>
 <p>To make it easier for a secondary user to parse the data, then, we will concatenate all video files together, all audio files together, and all pose data together within the single NWB file. The concatenated video file will be referenced externally, and audio files will be represented with <code>ndx-sound</code>, an NWB extension for audio data. </p>
 <p>The resulting NWB structure for the single file then looks like:</p>
 <div class="highlight"><pre><span></span><code>myExperimentSession.nwb
@@ -900,7 +900,7 @@
 └── camera_concatenated.mp4
 </code></pre></div>
 <h3 id="example-2-audio-video-and-pose-tracking-in-bids">Example 2 - Audio, video and pose-tracking in BIDS</h3>
-<p>Now let's suppose we want to instead use BIDS, which would allow us to keep the original data formats for audio and video files. The SLEAP Data would need to be exported into a csv and transformed according to the <code>motion</code> modality within BIDS.</p>
+<p>Now let's suppose we want to instead use BIDS, which would allow us to keep the original data formats for audio and video files. The SLEAP Data would need to be exported into a <code>.tsv</code> table and transformed according to the <code>motion</code> modality within BIDS.</p>
 <p>The BIDS layout would look like: </p>
 <div class="highlight"><pre><span></span><code>myExperiment/
 │
@@ -948,7 +948,7 @@
                     └── sub-01_ses-01_task-free_desc-pose_pose.nwb
 </code></pre></div>
 <h3 id="example-3-multiple-animals-interacting">Example 3 - Multiple animals interacting</h3>
-<p>Expanding on Examples 1 and 2, now there are two animals in the cage. For this example, the NWB extension for handling data that represents multiple subjects at the same time should be used. Thus, the audio and video, which now capture two animals at once, will be placed into <code>ndx-multisubjects</code>, while the individual pose-tracking information will be placed into each animal's individual NWB file.</p>
+<p>Expanding on Examples 1 and 2, now there are two animals in the field of view. For this example, the NWB extension for handling data that represents multiple subjects at the same time should be used. Thus, the audio and video, which now capture two animals at once, will be placed into <code>ndx-multisubjects</code>, while the individual pose-tracking information will be placed into each animal's individual NWB file.</p>
 <p>The grouped NWB file will look like:</p>
 <div class="highlight"><pre><span></span><code>sub-multi_ses-01_behavior.nwb
 │
@@ -1018,7 +1018,7 @@
 If there are multiple sessions, then each session's NWB file should be within the correct individual subject folder or the grouped subject folder.</p>
 <h2 id="de-identified-human-data">De-identified Human Data</h2>
 <h3 id="example-1-ieeg-and-motion-in-nwb">Example 1 - iEEG and motion in NWB</h3>
-<p>Here, iEEG and motion data are stored in a single .mat file per participant: </p>
+<p>Here, let's suppose the original data consists of iEEG and motion data stored in a single .mat file per participant: </p>
 <div class="highlight"><pre><span></span><code>experiment.mat
 └── data (MATLAB struct)
     │
@@ -1049,7 +1049,7 @@ If there are multiple sessions, then each session's NWB file should be within th
         ├── RightAnkle_Y
         └── RightAnkle_Z
 </code></pre></div>
-<p>This data is transformed into appropriate containers within a single NWB file, producing a standardized result that can be loaded with other tools and processing scripts:</p>
+<p>This data is transformed into appropriate neurodata types within a single NWB file, producing a standardized result that can be loaded with other tools and processing scripts:</p>
 <div class="highlight"><pre><span></span><code>sub-01_ses-01.nwb
 │
 ├── acquisition/
